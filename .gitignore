@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+*.db
+*.log
+.env
+.env.local
+build-out.txt
+build-err.txt
+run*.log
+test-mcp.js

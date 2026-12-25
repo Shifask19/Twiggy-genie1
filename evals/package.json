@@ -1,0 +1,11 @@
+{
+  "name": "twiggy-evals",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "run": "node run_evals.mjs"
+  },
+  "dependencies": {
+    "openai": "^4.67.3"
+  }
+}

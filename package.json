@@ -1,0 +1,14 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "backend": "cd backend && node dist/index.js",
+    "mcp": "cd mcp-server && node dist/index.js",
+    "frontend": "cd frontend && npm run dev",
+    "build:backend": "cd backend && node build.mjs",
+    "build:mcp": "cd mcp-server && node build.mjs",
+    "build": "npm run build:backend && npm run build:mcp",
+    "evals": "cd evals && node run_evals.mjs"
+  }
+}
