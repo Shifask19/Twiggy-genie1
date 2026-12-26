@@ -1,7 +1,8 @@
 /**
  * Twiggy Genie Eval Runner
  * Runs 25+ intents end-to-end against the live backend + MCP server.
- * Usage: OPENAI_API_KEY=sk-... node run_evals.mjs
+ * Usage: GEMINI_API_KEY=AIza... node run_evals.mjs
+ *    OR: OPENAI_API_KEY=sk-... node run_evals.mjs
  */
 
 import fs from 'fs';
@@ -12,12 +13,27 @@ import OpenAI from 'openai';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const BACKEND = process.env.BACKEND_URL ?? 'http://localhost:3001';
+const GEMINI_KEY = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 const OPENAI_KEY = process.env.OPENAI_API_KEY;
 const INTENTS_FILE = path.join(__dirname, 'intents.json');
 
-if (!OPENAI_KEY) { console.error('Set OPENAI_API_KEY'); process.exit(1); }
+if (!GEMINI_KEY && !OPENAI_KEY) {
+  console.error('Set GEMINI_API_KEY or OPENAI_API_KEY');
+  process.exit(1);
+}
 
-const openai = new OpenAI({ apiKey: OPENAI_KEY });
+let openai;
+let MODEL;
+if (GEMINI_KEY) {
+  // Gemini supports the OpenAI-compatible API
+  openai = new OpenAI({ apiKey: GEMINI_KEY, baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/' });
+  MODEL = 'gemini-1.5-flash';
+  console.log('Using Gemini (gemini-1.5-flash)');
+} else {
+  openai = new OpenAI({ apiKey: OPENAI_KEY });
+  MODEL = 'gpt-4o-mini';
+  console.log('Using OpenAI (gpt-4o-mini)');
+}
 const intents = JSON.parse(fs.readFileSync(INTENTS_FILE, 'utf-8'));
 
 // ── Backend helpers ────────────────────────────────────────────────────────
@@ -129,7 +145,7 @@ async function runIntent(intent) {
 
   for (let step = 0; step < 10; step++) {
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini', messages, tools: TOOL_DEFS, tool_choice: 'auto', temperature: 0,
+      model: MODEL, messages, tools: TOOL_DEFS, tool_choice: 'auto', temperature: 0,
     });
     totalTokens += response.usage?.total_tokens ?? 0;
     const msg = response.choices[0].message;
