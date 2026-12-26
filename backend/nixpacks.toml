@@ -1,0 +1,5 @@
+[phases.build]
+cmds = ["npm install", "node build.mjs", "mkdir -p data && cp -n /app/data/restaurants.csv data/ 2>/dev/null || true", "cp -n /app/data/dishes.csv data/ 2>/dev/null || true"]
+
+[start]
+cmd = "node dist/index.js"
